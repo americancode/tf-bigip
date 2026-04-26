@@ -1,0 +1,38 @@
+name: cluster-b
+control_plane:
+  vip_address: 192.0.2.70
+  nodes:
+    - name: cp-01
+      address: 10.11.10.11
+    - name: cp-02
+      address: 10.11.10.12
+    - name: cp-03
+      address: 10.11.10.13
+ingress_vips:
+  ingress-external:
+    vip_address: 192.0.2.80
+    port: 443
+    nodes:
+      - name: worker-01
+        address: 10.11.20.11
+      - name: worker-02
+        address: 10.11.20.12
+      - name: worker-03
+        address: 10.11.20.13
+  ingress-internal:
+    vip_address: 192.0.2.81
+    port: 443
+    nodes:
+      - name: worker-01
+        address: 10.11.20.11
+      - name: worker-02
+        address: 10.11.20.12
+      - name: worker-03
+        address: 10.11.20.13
+gtm_server:
+  enabled: true
+  datacenter: dc-west
+  server_name: cluster-b-west
+  server_device_name: bigip-b
+  server_address: 10.0.0.11
+

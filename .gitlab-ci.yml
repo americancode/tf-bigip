@@ -1,0 +1,73 @@
+stages:
+  - validate
+  - plan
+  - apply
+
+default:
+  image: ghcr.io/opentofu/opentofu:1.8.8
+  before_script:
+    - export TF_IN_AUTOMATION=true
+    - export TF_INPUT=0
+    - tofu version
+    - test -f "${TF_VARS_FILE}"
+    - test -n "${TF_STATE_BUCKET}"
+    - test -n "${TF_STATE_KEY}"
+    - test -n "${AWS_ACCESS_KEY_ID}"
+    - test -n "${AWS_SECRET_ACCESS_KEY}"
+    - test -n "${TF_VAR_bigip_password}"
+    - |
+      cat > backend.hcl <<EOF
+      bucket                      = "${TF_STATE_BUCKET}"
+      key                         = "${TF_STATE_KEY}"
+      region                      = "${TF_STATE_REGION}"
+      encrypt                     = true
+      skip_region_validation      = ${TF_STATE_SKIP_REGION_VALIDATION}
+      skip_credentials_validation = ${TF_STATE_SKIP_CREDENTIALS_VALIDATION}
+      skip_requesting_account_id  = ${TF_STATE_SKIP_REQUESTING_ACCOUNT_ID}
+      force_path_style            = ${TF_STATE_FORCE_PATH_STYLE}
+      EOF
+    - |
+      if [ -n "${TF_STATE_ENDPOINT}" ]; then
+        cat >> backend.hcl <<EOF
+      endpoint                    = "${TF_STATE_ENDPOINT}"
+      EOF
+      fi
+    - tofu init -reconfigure -backend-config=backend.hcl
+
+variables:
+  TF_VARS_FILE: vars/prod.tfvars
+  TF_STATE_KEY: bigip/k8s-api.tfstate
+  TF_STATE_REGION: us-east-1
+  TF_STATE_FORCE_PATH_STYLE: "true"
+  TF_STATE_SKIP_REGION_VALIDATION: "true"
+  TF_STATE_SKIP_CREDENTIALS_VALIDATION: "true"
+  TF_STATE_SKIP_REQUESTING_ACCOUNT_ID: "true"
+
+validate:
+  stage: validate
+  script:
+    - tofu fmt -check -recursive
+    - tofu validate
+
+plan:
+  stage: plan
+  script:
+    - tofu plan -var-file="${TF_VARS_FILE}" -out=plan.cache
+    - tofu show -json plan.cache > plan.json
+  artifacts:
+    expire_in: 1 week
+    paths:
+      - plan.cache
+      - plan.json
+
+apply:
+  stage: apply
+  needs:
+    - job: plan
+      artifacts: true
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: manual
+    - when: never
+  script:
+    - tofu apply -auto-approve plan.cache

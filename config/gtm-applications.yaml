@@ -1,0 +1,43 @@
+my-application-a:
+  fqdn: my-application-a.some.domain.com
+  pool_name: my-application-a-pool
+  members:
+    - cluster_name: cluster-a
+      vip_name: ingress-external
+      port: 443
+    - cluster_name: cluster-b
+      vip_name: ingress-external
+      port: 443
+
+my-application-b:
+  fqdn: my-application-b.some.domain.com
+  pool_name: my-application-b-pool
+  members:
+    - cluster_name: cluster-a
+      vip_name: ingress-internal
+      port: 443
+    - cluster_name: cluster-b
+      vip_name: ingress-internal
+      port: 443
+
+my-application-c:
+  fqdn: my-application-c.some.domain.com
+  pool_name: my-application-c-pool
+  members:
+    - cluster_name: cluster-c
+      vip_name: ingress-external
+      port: 443
+    - cluster_name: cluster-d
+      vip_name: ingress-external
+      port: 443
+
+my-application-d:
+  fqdn: my-application-d.some.domain.com
+  pool_name: my-application-d-pool
+  members:
+    - cluster_name: cluster-c
+      vip_name: ingress-internal
+      port: 443
+    - cluster_name: cluster-d
+      vip_name: ingress-internal
+      port: 443

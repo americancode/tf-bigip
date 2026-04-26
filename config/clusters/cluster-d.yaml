@@ -1,0 +1,38 @@
+name: cluster-d
+control_plane:
+  vip_address: 192.0.2.110
+  nodes:
+    - name: cp-01
+      address: 10.13.10.11
+    - name: cp-02
+      address: 10.13.10.12
+    - name: cp-03
+      address: 10.13.10.13
+ingress_vips:
+  ingress-external:
+    vip_address: 192.0.2.120
+    port: 443
+    nodes:
+      - name: worker-01
+        address: 10.13.20.11
+      - name: worker-02
+        address: 10.13.20.12
+      - name: worker-03
+        address: 10.13.20.13
+  ingress-internal:
+    vip_address: 192.0.2.121
+    port: 443
+    nodes:
+      - name: worker-01
+        address: 10.13.20.11
+      - name: worker-02
+        address: 10.13.20.12
+      - name: worker-03
+        address: 10.13.20.13
+gtm_server:
+  enabled: true
+  datacenter: dc-south
+  server_name: cluster-d-south
+  server_device_name: bigip-d
+  server_address: 10.0.0.13
+
