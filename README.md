@@ -70,9 +70,8 @@ All non-secret OpenTofu input data can live in committed files. This repo defaul
 ## Local usage
 
 ```bash
-cp backend.hcl.example backend.hcl
 export TF_VAR_bigip_password='your-secret'
-tofu init -backend-config=backend.hcl
+tofu init -backend-config=backend.hcl.example
 tofu plan -var-file=vars/prod.tfvars
 tofu apply -var-file=vars/prod.tfvars
 ```
